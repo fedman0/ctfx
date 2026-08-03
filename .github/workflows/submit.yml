@@ -1,0 +1,25 @@
+name: submit
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for Pages deployment
+        run: |
+          URL="https://fedman0.github.io/ctfx/"
+          echo "Waiting for GitHub Pages at $URL ..."
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+            echo "Attempt $i: HTTP $code"
+            if [ "$code" = "200" ]; then
+              echo "Pages is live!"
+              break
+            fi
+            sleep 30
+          done
+      - name: Submit exploit to CTF
+        run: python3 submit_action.py
